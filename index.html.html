@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Second Hand Motor Easy Deals</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: url('https://images.unsplash.com/photo-1502877338535-766e1452684a') no-repeat center center fixed;
+      background-size: cover;
+      color: #222;
+    }
+    header {
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      padding: 25px;
+      text-align: center;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      background: rgba(255,255,255,0.95);
+      padding: 25px;
+      border-radius: 12px;
+    }
+    h2 {
+      border-bottom: 3px solid #b22222;
+      padding-bottom: 6px;
+    }
+    .cars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .car {
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+    }
+    .car img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .price {
+      font-size: 18px;
+      font-weight: bold;
+      color: #b22222;
+    }
+    footer {
+      background: rgba(0,0,0,0.85);
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+      margin-top: 40px;
+    }
+    .admin-panel {
+      display: none;
+      margin-top: 30px;
+      padding: 20px;
+      border: 2px dashed #b22222;
+      border-radius: 10px;
+    }
+    input, textarea, button {
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      font-size: 14px;
+    }
+    button {
+      background: #b22222;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Second Hand Motor Easy Deals</h1>
+  <p>Texas‑Style Used Car Deals You Can Trust</p>
+</header>
+
+<div class="container">
+  <h2>Available Cars</h2>
+  <div id="carList" class="cars"></div>
+
+  <!-- ADMIN PANEL (HIDDEN FROM PUBLIC) -->
+  <div class="admin-panel" id="adminPanel">
+    <h2>Admin Panel</h2>
+    <input id="carTitle" placeholder="Car Name / Model" />
+    <textarea id="carDesc" placeholder="Car Description"></textarea>
+    <input id="carPrice" placeholder="Price (e.g. $8,500)" />
+    <input id="carImages" placeholder="Image URLs (comma separated)" />
+    <button onclick="addCar()">Add Car</button>
+
+    <h3>Edit Contact Number</h3>
+    <input id="phoneInput" placeholder="Phone Number" />
+    <button onclick="savePhone()">Save Number</button>
+  </div>
+</div>
+
+<footer>
+  <p>
+    Contact Us<br>
+    Email: cesariomorgan5@gmail.com<br>
+    Phone: <span id="phoneDisplay"></span>
+  </p>
+</footer>
+
+<script>
+  const ADMIN_PASSWORD = "change-this-password"; // CHANGE BEFORE PUBLISHING
+
+  let cars = JSON.parse(localStorage.getItem("cars")) || [];
+  let phone = localStorage.getItem("phone") || "000-000-0000";
+
+  document.getElementById("phoneDisplay").innerText = phone;
+
+  function renderCars() {
+    const list = document.getElementById("carList");
+    list.innerHTML = "";
+
+    cars.forEach(car => {
+      const div = document.createElement("div");
+      div.className = "car";
+
+      let imagesHTML = "";
+      car.images.forEach(img => {
+        imagesHTML += `<img src="${img}" />`;
+      });
+
+      div.innerHTML = `
+        ${imagesHTML}
+        <h3>${car.title}</h3>
+        <p>${car.desc}</p>
+        <p class="price">${car.price}</p>
+      `;
+
+      list.appendChild(div);
+    });
+
+    localStorage.setItem("cars", JSON.stringify(cars));
+  }
+
+  function addCar() {
+    const title = document.getElementById("carTitle").value;
+    const desc = document.getElementById("carDesc").value;
+    const price = document.getElementById("carPrice").value;
+    const images = document.getElementById("carImages").value
+      .split(',')
+      .map(i => i.trim());
+
+    cars.push({ title, desc, price, images });
+    renderCars();
+    alert("Car added successfully");
+  }
+
+  function savePhone() {
+    const newPhone = document.getElementById("phoneInput").value;
+    phone = newPhone;
+    localStorage.setItem("phone", newPhone);
+    document.getElementById("phoneDisplay").innerText = newPhone;
+    alert("Phone number updated");
+  }
+
+  // SECRET ADMIN ACCESS (ONLY YOU KNOW IT)
+  if (window.location.hash === "#admin") {
+    const pass = prompt("Enter admin password");
+    if (pass === ADMIN_PASSWORD) {
+      document.getElementById("adminPanel").style.display = "block";
+    }
+  }
+
+  renderCars();
+</script>
+
+</body>
+</html>
